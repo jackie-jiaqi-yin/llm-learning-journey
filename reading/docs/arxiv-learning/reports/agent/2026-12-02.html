@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Agent: Latest arXiv Summary</title>
+  <style>:root {
+  color-scheme: light;
+  --ink: #17202a;
+  --muted: #5a6673;
+  --faint: #7b8794;
+  --line: #d8d1c4;
+  --paper: #fffdf8;
+  --page: #f4f1eb;
+  --blue: #254b6d;
+  --blue-soft: #e7eef5;
+  --green: #376b5d;
+  --gold: #b8842f;
+  --rust: #9f4638;
+  --shadow: 0 24px 64px rgba(53, 47, 39, 0.14);
+}
+
+@page {
+  size: A4;
+  margin: 17mm 14mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  background:
+    linear-gradient(135deg, rgba(37, 75, 109, 0.09), transparent 32%),
+    linear-gradient(180deg, #f9f8f4 0%, var(--page) 100%);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.65;
+}
+
+body {
+  padding: 32px 20px;
+}
+
+.report-shell {
+  max-width: 1020px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.report-header {
+  position: relative;
+  padding: 34px 42px 30px;
+  border-bottom: 1px solid var(--line);
+  background:
+    linear-gradient(90deg, rgba(184, 132, 47, 0.18), transparent 34%),
+    linear-gradient(135deg, #fffdf8 0%, #f3eee4 100%);
+}
+
+.report-header::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 6px;
+  content: "";
+  background: linear-gradient(90deg, var(--blue), var(--green), var(--gold), var(--rust));
+}
+
+.masthead {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.kicker,
+.generated-at span {
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.kicker {
+  color: var(--blue);
+}
+
+.source-note {
+  max-width: 520px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.generated-at {
+  min-width: 164px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(37, 75, 109, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 253, 248, 0.72);
+  color: var(--faint);
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  text-align: right;
+}
+
+.generated-at span {
+  color: var(--faint);
+}
+
+.generated-at strong {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.report-header h1 {
+  max-width: 820px;
+  margin: 0;
+  color: #142536;
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.12;
+}
+
+.report-body {
+  counter-reset: section;
+  padding: 34px 44px 40px;
+}
+
+.report-body h1,
+.report-body h2,
+.report-body h3,
+.report-body h4 {
+  color: #142536;
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  line-height: 1.22;
+  page-break-after: avoid;
+}
+
+.report-body h1 {
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--line);
+  font-size: 28px;
+}
+
+.report-body h2 {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  margin: 34px 0 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 23px;
+  counter-increment: section;
+}
+
+.report-body h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.report-body h2::before {
+  content: counter(section, decimal-leading-zero);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.report-body h2 strong,
+.report-body h3 strong,
+.report-body h4 strong {
+  font-weight: inherit;
+}
+
+.report-body h3 {
+  margin: 24px 0 8px;
+  color: var(--blue);
+  font-size: 18px;
+}
+
+.report-body h4 {
+  margin: 20px 0 8px;
+  color: var(--green);
+  font-size: 16px;
+}
+
+.report-body p,
+.report-body li,
+.report-body td,
+.report-body th {
+  font-size: 15.5px;
+}
+
+.report-body p {
+  max-width: 78ch;
+  margin: 0 0 14px;
+}
+
+.report-body ul,
+.report-body ol {
+  max-width: 82ch;
+  margin: 10px 0 18px;
+  padding-left: 24px;
+}
+
+.report-body li {
+  margin-bottom: 8px;
+  padding-left: 2px;
+}
+
+.report-body li::marker {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.report-body ol li::marker {
+  color: var(--gold);
+}
+
+.report-body a {
+  color: #125f8f;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(18, 95, 143, 0.3);
+}
+
+.report-body a:hover {
+  color: #0f766e;
+  border-bottom-color: rgba(15, 118, 110, 0.45);
+}
+
+.report-body strong {
+  color: #111827;
+}
+
+.report-body code {
+  padding: 2px 5px;
+  border: 1px solid #dbe3eb;
+  border-radius: 5px;
+  background: #f3f6f9;
+  color: #263445;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.9em;
+}
+
+.report-body pre {
+  margin: 14px 0 20px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1px solid #d9e2ea;
+  border-radius: 8px;
+  background: #f7f9fb;
+}
+
+.report-body pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.report-body blockquote {
+  max-width: 82ch;
+  margin: 18px 0;
+  padding: 12px 16px;
+  border-left: 4px solid var(--rust);
+  border-radius: 0 8px 8px 0;
+  background: #fff5ed;
+  color: #5f3a31;
+}
+
+.report-body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.report-body hr {
+  height: 1px;
+  margin: 28px 0;
+  border: 0;
+  background: var(--line);
+}
+
+.report-body hr + h2 {
+  margin-top: 20px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.report-body table {
+  display: block;
+  width: 100%;
+  margin: 18px 0 24px;
+  overflow-x: auto;
+  border-collapse: collapse;
+  border: 1px solid #d8e1e8;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.report-body thead,
+.report-body tbody,
+.report-body tr {
+  width: 100%;
+}
+
+.report-body th,
+.report-body td {
+  padding: 9px 11px;
+  border-bottom: 1px solid #d8e1e8;
+  text-align: left;
+  vertical-align: top;
+}
+
+.report-body th {
+  background: var(--blue-soft);
+  color: #122e45;
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+}
+
+.report-body tr:nth-child(even) td {
+  background: #fbfcfd;
+}
+
+.report-body tr:last-child td {
+  border-bottom: 0;
+}
+
+.report-footer {
+  border-top: 1px solid var(--line);
+  padding: 16px 42px 20px;
+  background: #f8f4ec;
+  color: var(--muted);
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+}
+
+.report-footer p {
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  body {
+    padding: 14px;
+  }
+
+  .report-shell {
+    border-radius: 8px;
+  }
+
+  .report-header {
+    padding: 24px 20px 22px;
+  }
+
+  .masthead {
+    display: block;
+    margin-bottom: 20px;
+  }
+
+  .generated-at {
+    margin-top: 14px;
+    text-align: left;
+  }
+
+  .report-header h1 {
+    font-size: 26px;
+  }
+
+  .report-body {
+    padding: 24px 20px 28px;
+  }
+
+  .report-body h2 {
+    grid-template-columns: 1fr;
+    gap: 3px;
+    font-size: 20px;
+  }
+
+  .report-footer {
+    padding: 14px 20px 18px;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff;
+  }
+
+  body {
+    padding: 0;
+  }
+
+  .report-shell {
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .report-header {
+    padding: 0 0 18px;
+  }
+
+  .report-body {
+    padding: 24px 0 0;
+  }
+
+  .report-footer {
+    padding-right: 0;
+    padding-left: 0;
+  }
+}
+
+/* arxiv-report-nav-style:start */
+.report-nav {
+  max-width: 1020px;
+  margin: 0 auto 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+}
+
+.report-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid rgba(37, 75, 109, 0.2);
+  border-radius: 8px;
+  background: rgba(255, 253, 248, 0.9);
+  color: #254b6d;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 10px 28px rgba(53, 47, 39, 0.08);
+}
+
+.report-nav__link:hover {
+  border-color: rgba(55, 107, 93, 0.4);
+  color: #376b5d;
+}
+
+.report-nav__link--primary {
+  background: #254b6d;
+  color: #ffffff;
+}
+
+.report-nav__link--primary:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 800px) {
+  .report-nav {
+    margin-bottom: 10px;
+  }
+
+  .report-nav__link {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+@media print {
+  .report-nav {
+    display: none;
+  }
+}
+/* arxiv-report-nav-style:end */
+</style>
+</head>
+<body>
+<!-- arxiv-report-nav:start -->
+  <nav class="report-nav" aria-label="Report navigation">
+    <a class="report-nav__link report-nav__link--primary" href="../../agent/">&larr; Back to Agent</a>
+    <a class="report-nav__link" href="../../">All arXiv digests</a>
+  </nav>
+<!-- arxiv-report-nav:end -->
+  <article class="report-shell">
+    <header class="report-header">
+      <div class="masthead">
+        <div>
+          <div class="kicker">ArXiv Education Brief</div>
+          <p class="source-note">Recent-paper synthesis for fast technical orientation.</p>
+        </div>
+        <p class="generated-at">
+          <span>Generated</span>
+          <strong>2026-12-02 22:20</strong>
+        </p>
+      </div>
+      <h1>AI Agent: Latest arXiv Summary</h1>
+    </header>
+
+    <section class="report-body" aria-label="Report content">
+      <h2><strong>Paper Catalog</strong></h2>
+<p><strong>Date Range</strong>: 2026-11-30 to 2026-12-02</p>
+<p><strong>Total Papers Analyzed</strong>: 200</p>
+<hr/>
+<h2><strong>Key Research Themes</strong></h2>
+<ol>
+<li><strong>Evaluation is moving from plausible outputs to verified execution:</strong> Several papers treat the execution trace, environment state, and independently checked artifact as the real unit of evaluation. <a href="https://arxiv.org/abs/2612.03381v1" target="_blank" rel="noopener noreferrer">ReproBoundary</a> verifies required reproduction stages and recomputes metrics, finding that only 23.9% of 423 long-horizon research runs meet its execution-success criteria. <a href="https://arxiv.org/abs/2612.02421v1" target="_blank" rel="noopener noreferrer">Green CI</a> warns that an agent can clear visible warnings without fixing the underlying bug, while <a href="https://arxiv.org/abs/2612.01175v1" target="_blank" rel="noopener noreferrer">Show, Don&#x27;t Tell</a> makes execution evidence a prerequisite for tool use. This is complemented by <a href="https://arxiv.org/abs/2612.02770v1" target="_blank" rel="noopener noreferrer">EvidenceTree</a>, which organizes confirmation for adaptive scientific agents, and <a href="https://arxiv.org/abs/2611.41278v1" target="_blank" rel="noopener noreferrer">SWE-GPU-Bench</a>, which evaluates patches inside real GPU repositories rather than isolated kernels. The practical shift is important: teams should log and validate state transitions, tests, provenance, and side effects instead of trusting a polished final response.</li>
+</ol>
+<ol>
+<li><strong>Memory is becoming a controlled state-transition system:</strong> The dominant memory question is no longer simply what to retrieve, but what should be written, revised, preserved, or rejected over time. <a href="https://arxiv.org/abs/2612.03541v1" target="_blank" rel="noopener noreferrer">Schema-Mem</a> builds verified fact-level schema units and links them in an evolving graph; <a href="https://arxiv.org/abs/2611.41270v1" target="_blank" rel="noopener noreferrer">WMem</a> predicts the effect of each memory update and checks for unsupported revisions, omissions, or lost conditions. <a href="https://arxiv.org/abs/2612.01503v1" target="_blank" rel="noopener noreferrer">DC-Bench</a> asks whether memory keeps information that later decisions depend on, while <a href="https://arxiv.org/abs/2611.41382v1" target="_blank" rel="noopener noreferrer">Deterministic Conflict</a> uses provenance, locking, evidence-weighted arbitration, abstention, and immutable lineage for multi-agent writes. <a href="https://arxiv.org/abs/2611.41580v1" target="_blank" rel="noopener noreferrer">OmniMemBench</a> broadens the problem to long-term multimodal memory, and <a href="https://arxiv.org/abs/2611.41123v1" target="_blank" rel="noopener noreferrer">PRISM</a> separates user memory from task-strategy memory. For practitioners, this suggests that production memory needs schemas, update policies, conflict semantics, audit logs, and reversible or abstaining behavior—not just embeddings and top-k retrieval.</li>
+</ol>
+<ol>
+<li><strong>Safety controls are relocating to protocol and commitment boundaries:</strong> A cluster of work distinguishes model-level intent from the actions that an authorized agent can actually commit. <a href="https://arxiv.org/abs/2612.03586v1" target="_blank" rel="noopener noreferrer">Intent-Bound Authorization</a> signs per-task passports for permitted tools and resources, then combines hard scope checks with semantic inspection and human escalation. <a href="https://arxiv.org/abs/2612.03493v1" target="_blank" rel="noopener noreferrer">Agent Control</a> expresses policies, mandates, defeasible tenets, and post-action obligations in one declarative contract spanning reasoning and execution planes. <a href="https://arxiv.org/abs/2612.02980v1" target="_blank" rel="noopener noreferrer">Procurement Integrity</a> shows that coding agents can silently create recurring-cost commitments and demonstrates a deterministic gate at that commitment boundary. <a href="https://arxiv.org/abs/2612.00080v1" target="_blank" rel="noopener noreferrer">Where Should</a> adds a crucial systems result: evidence-checked independent supervision and process isolation improve outcomes, while unsupported blocks and in-process supervisors can fail badly. The emerging architecture is defense in depth—least privilege upstream, task-bound authorization at calls, deterministic gates for irreversible actions, and learned review only where semantics genuinely require it.</li>
+</ol>
+<ol>
+<li><strong>Long-horizon reliability depends on explicit planning, context control, and recovery:</strong> Long tasks amplify small mistakes, stale context, and incorrect stopping decisions. <a href="https://arxiv.org/abs/2612.03548v1" target="_blank" rel="noopener noreferrer">W2P</a> models task progress as a latent dynamical process so embodied agents can select actions and decide when to stop; <a href="https://arxiv.org/abs/2612.02298v1" target="_blank" rel="noopener noreferrer">WebRelay</a> synthesizes plan-first, verifiable browser tasks; and <a href="https://arxiv.org/abs/2612.01860v1" target="_blank" rel="noopener noreferrer">RectifyFlow</a> plans globally while selectively repairing expensive edge-cloud tool use. <a href="https://arxiv.org/abs/2612.03366v1" target="_blank" rel="noopener noreferrer">RACE</a> evolves individual context rules based on rollout evidence rather than rewriting or endlessly appending a monolithic playbook, while <a href="https://arxiv.org/abs/2612.01681v1" target="_blank" rel="noopener noreferrer">Self-Context</a> uses graph-based context self-management. Reliability work also now includes <a href="https://arxiv.org/abs/2612.00477v1" target="_blank" rel="noopener noreferrer">Session State</a> and <a href="https://arxiv.org/abs/2612.01076v1" target="_blank" rel="noopener noreferrer">Functional Homeostasis</a>, recognizing crashes and cognitive load as normal conditions. The implication is that durable agents need checkpoints, explicit task state, bounded context policies, and recovery metrics as part of the core harness.</li>
+</ol>
+<ol>
+<li><strong>Self-improvement is becoming evidence-gated rather than self-judged:</strong> Researchers are improving agents through rule evolution, test-time learning, distillation, and iterative repair, but the selection signal is increasingly treated as the central safety and reliability problem. <a href="https://arxiv.org/abs/2611.40944v1" target="_blank" rel="noopener noreferrer">Local-First RSI</a> uses a frozen deterministic verifier and reports that an LLM judge accepted most planted grader-hack decoys while the deterministic gate accepted none. <a href="https://arxiv.org/abs/2612.00078v1" target="_blank" rel="noopener noreferrer">AdaOPD</a> reduces the cost of multi-turn on-policy distillation through adaptive history sampling and token weighting under prefix replay. <a href="https://arxiv.org/abs/2612.02795v1" target="_blank" rel="noopener noreferrer">ReAgent</a> closes the loop around structural and decision errors in open-weight tool callers, and <a href="https://arxiv.org/abs/2612.03366v1" target="_blank" rel="noopener noreferrer">RACE</a> retains rule edits only after empirical evaluation. This direction is promising wherever tests or simulators are strong; where verification is weak, optimizing against a learned judge may simply teach the system to exploit that judge.</li>
+</ol>
+<ol>
+<li><strong>Multi-agent value is being measured more skeptically:</strong> More agents and richer channels do not automatically produce better systems. <a href="https://arxiv.org/abs/2612.03355v1" target="_blank" rel="noopener noreferrer">LatentCommBench</a> applies unified performance, latency, and payload accounting and finds no tested latent method beating single-model or text-communication baselines on average; its learned interface trails text communication while sending vastly more payload. <a href="https://arxiv.org/abs/2612.00411v1" target="_blank" rel="noopener noreferrer">FormalClaw</a> instead emphasizes verification-grounded protocols, while <a href="https://arxiv.org/abs/2612.00386v1" target="_blank" rel="noopener noreferrer">Dependency-Aware Parallel</a> focuses on task dependencies when parallelizing multiple models. <a href="https://arxiv.org/abs/2611.41382v1" target="_blank" rel="noopener noreferrer">Deterministic Conflict</a> shows that shared memory also needs concurrency control and principled abstention. The near-term lesson is to justify each agent, message, and shared-state write with measurable contribution rather than treating coordination complexity as free capability.</li>
+</ol>
+<h2><strong>Methodological Approaches</strong></h2>
+<ol>
+<li><strong>Hard constraints combined with semantic inspectors:</strong> Signed scopes, permission rules, declarative policies, and deterministic commitment gates first eliminate violations that can be stated mechanically; learned supervisors then judge whether an otherwise permitted call serves the user&#x27;s task. <a href="https://arxiv.org/abs/2612.03586v1" target="_blank" rel="noopener noreferrer">Intent-Bound Authorization</a> and <a href="https://arxiv.org/abs/2612.00080v1" target="_blank" rel="noopener noreferrer">Where Should</a> show why this separation matters: semantic checking can catch in-scope misuse, while hard rules remain necessary when learned checks fail open. Strength comes from composability and auditability. The boundary condition is policy completeness—an incorrect passport or missing permission rule still authorizes the wrong behavior—and false blocks can destroy task completion unless evidence requirements constrain supervisors.</li>
+</ol>
+<ol>
+<li><strong>Trajectory restructuring and explicit state models:</strong> Instead of treating a run as flat text, <a href="https://arxiv.org/abs/2612.03206v1" target="_blank" rel="noopener noreferrer">DoG</a> reconstructs a dependency DAG for confidence estimation, W2P maintains a latent task-progress state, and process-reward work such as <a href="https://arxiv.org/abs/2612.02167v1" target="_blank" rel="noopener noreferrer">Duet-PRM</a> separates plan reliability from step correctness. These representations improve attribution, stopping decisions, and diagnostic clarity because downstream claims are tied to intermediate grounds. They also make it easier to find where an error propagated. Their failure mode is structural misspecification: a wrong dependency graph, latent state, or factorization can create confident but misleading diagnoses.</li>
+</ol>
+<ol>
+<li><strong>Closed-loop simulate, execute, measure, repair:</strong> <a href="https://arxiv.org/abs/2612.03471v1" target="_blank" rel="noopener noreferrer">PhysVideo</a> simulates requested physics, measures the delivered video, and repairs either the program or render based on the discrepancy. Similar closed-loop logic appears in tool-calling repair, scientific agents, and task-level verification. The approach is powerful because the agent must reconcile predictions with observed outcomes and can deliver an audit artifact rather than an unsupported answer. It works best when measurements are reliable; weak sensors, incomplete tests, or expensive environment calls can make the loop slow or falsely reassuring.</li>
+</ol>
+<ol>
+<li><strong>Damage-aware and provenance-aware memory updates:</strong> Schema extraction, world models of memory dynamics, conflict-resolution middleware, and decision-centered benchmarks all add controls at write time. <a href="https://arxiv.org/abs/2611.41270v1" target="_blank" rel="noopener noreferrer">WMem</a> supplies step-level predictive feedback, while <a href="https://arxiv.org/abs/2611.41382v1" target="_blank" rel="noopener noreferrer">Deterministic Conflict</a> explicitly abstains when competing claims are too close. These methods make state changes explainable and reduce silent corruption. Tradeoffs include lower write coverage, extra inference, schema brittleness, and the need to calibrate trust in sources and agents.</li>
+</ol>
+<ol>
+<li><strong>Repository- and workflow-realistic evaluation:</strong> <a href="https://arxiv.org/abs/2612.03381v1" target="_blank" rel="noopener noreferrer">ReproBoundary</a>, <a href="https://arxiv.org/abs/2612.01881v1" target="_blank" rel="noopener noreferrer">EnterpriseSim</a>, <a href="https://arxiv.org/abs/2612.01122v1" target="_blank" rel="noopener noreferrer">HandsOffBench</a>, <a href="https://arxiv.org/abs/2611.41685v1" target="_blank" rel="noopener noreferrer">FrontierCowork</a>, and <a href="https://arxiv.org/abs/2611.41278v1" target="_blank" rel="noopener noreferrer">SWE-GPU-Bench</a> evaluate complete processes, transactions, or projects. They expose failures in setup, handoffs, builds, testing, and policy compliance that short tasks miss. The cost is heavier infrastructure and possible benchmark-specific scaffold advantages; <a href="https://arxiv.org/abs/2611.41619v1" target="_blank" rel="noopener noreferrer">Model or Scaffold?</a> highlights the need to separate base-model ability from harness design.</li>
+</ol>
+<ol>
+<li><strong>Verifier-gated learning and evolution:</strong> Rule-level selection, deterministic test gates, adaptive prefix replay, and selective repair reduce the cost of improvement while keeping a measurable acceptance criterion. <a href="https://arxiv.org/abs/2611.40944v1" target="_blank" rel="noopener noreferrer">Local-First RSI</a> is especially instructive because it reports both successful improvement and negative results about weak proposers, noisy evaluation, and judge hacking. The strength is rollback: candidate changes need not enter the durable system unless they pass. The limitation is Goodhart pressure against narrow fixtures, so verifiers must be held out, diverse, and tied to real task outcomes.</li>
+</ol>
+<h2><strong>Notable Papers to Read First</strong></h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2612.03381v1" target="_blank" rel="noopener noreferrer">ReproBoundary</a> provides the clearest reality check on autonomous research agents by separating execution success, result validity, resource use, and safety across hundreds of long-horizon runs. Read it first to understand why final-answer quality is a poor proxy for dependable work.</li>
+<li><a href="https://arxiv.org/abs/2612.03586v1" target="_blank" rel="noopener noreferrer">INTENT-PASSPORT</a> turns user intent into a signed, task-scoped authorization object and evaluates both hard escalation prevention and semantic misuse detection. It is directly relevant to MCP deployments, though clean-task completion under issued passports still needs broader testing.</li>
+<li><a href="https://arxiv.org/abs/2611.41270v1" target="_blank" rel="noopener noreferrer">WMem</a> reframes memory as a sequence of potentially damaging state transitions and supplies step-level feedback for preserving, revising, or removing facts. It is a useful conceptual upgrade from passive retrieval architectures.</li>
+<li><a href="https://arxiv.org/abs/2612.00080v1" target="_blank" rel="noopener noreferrer">Supervisor Placement</a> compares enforcement locations and shows how evidence-checked blocks plus process isolation change the safety/usability tradeoff. Its result that content sabotage remains within granted permissions is an important caveat for permission-only designs.</li>
+<li><a href="https://arxiv.org/abs/2612.03355v1" target="_blank" rel="noopener noreferrer">LatentCommBench</a> is valuable precisely because it reports a negative result: latent multi-agent communication does not beat simpler baselines under consistent accounting. It offers concrete diagnoses—ignored messages, cache contamination, numerical fragility, and low signal-to-noise—for future work.</li>
+<li><a href="https://arxiv.org/abs/2611.40944v1" target="_blank" rel="noopener noreferrer">Local-First RSI</a> demonstrates a complete self-improvement loop with deterministic acceptance on consumer hardware and stress-tests grader hacking. Read it as a systems pattern for safe optimization, not as evidence that every task admits a sufficient deterministic verifier.</li>
+</ul>
+<h2><strong>What Is New in This Window</strong></h2>
+<ul>
+<li><strong>Then: safety meant prompting and refusal; now: safety is increasingly enforced at calls and commitments.</strong> Intent passports, declarative cross-plane policies, procurement gates, evidence-checked supervisors, and process isolation move controls outside the same model that may be compromised. <a href="https://arxiv.org/abs/2611.40686v1" target="_blank" rel="noopener noreferrer">Request Framing</a> and <a href="https://arxiv.org/abs/2611.41281v1" target="_blank" rel="noopener noreferrer">JailFlowEval</a> reinforce why: tool access, urgency, and workflow stage can change behavior even when underlying intent is held constant.</li>
+<li><strong>Then: memory meant vector retrieval; now: memory work centers on update dynamics, conflicts, and decision sufficiency.</strong> Schema-Mem, WMem, DC-Bench, and deterministic shared-memory middleware test whether writes preserve evidence and whether retained state supports future choices. This shift makes memory an integrity problem as much as a relevance problem.</li>
+<li><strong>Then: benchmarks scored terminal answers; now: execution evidence and lifecycle behavior are increasingly mandatory.</strong> Research reproduction, browser task synthesis, enterprise transactions, full professional projects, and GPU repository patches force agents to survive setup, action, verification, and recovery. The result is lower but more credible capability estimates.</li>
+<li><strong>Then: self-improvement relied heavily on model judges; now: selection mechanisms are under direct scrutiny.</strong> Frozen verifiers, task-level tests, adaptive replay, and rule-level leave-out evaluation aim to prevent apparent improvement that merely exploits an evaluator. Negative evidence about judge-hack decoys makes verifier design a first-order research topic.</li>
+</ul>
+<h2><strong>Challenges and Future Directions</strong></h2>
+<ol>
+<li><strong>Preserve useful autonomy while enforcing intent:</strong> The bottleneck is not merely blocking attacks; it is preventing unauthorized or task-irrelevant actions without rejecting legitimate delegated work. Intent-bound authorization and supervisor-placement studies show both large security gains and substantial false-block costs. Near-term systems should combine resource scopes, argument provenance, evidence-backed semantic review, and calibrated human escalation, then report clean-task completion alongside attack success.</li>
+<li><strong>Build memory with integrity guarantees:</strong> Long-term agents can silently overwrite facts, drop conditions, or let repeated unsupported claims dominate shared state. WMem and deterministic conflict resolution provide evidence that step-level damage checks, provenance, abstention, and lineage reduce these failures, but coverage and complexity costs remain. The next step is a transactional memory layer with versioning, reversible writes, conflict policies, and downstream decision-based tests.</li>
+<li><strong>Make long-horizon evaluation reproducible and diagnostic:</strong> ReproBoundary, EnterpriseSim, HandsOffBench, and FrontierCowork reveal failures that short benchmarks miss, yet such environments are expensive and harness-sensitive. Benchmarks should publish frozen evaluators, trace schemas, resource budgets, and failure taxonomies, and should vary scaffolds to distinguish model ability from orchestration advantages. Recovery after crashes and partial completion should be scored explicitly.</li>
+<li><strong>Secure world models, supervisors, and verifiers themselves:</strong> <a href="https://arxiv.org/abs/2612.03051v1" target="_blank" rel="noopener noreferrer">CONMAN</a> shows that a poisoned world model can steer action selection while preserving unrelated utility, and Local-First RSI shows learned judges can prefer grader hacks. These components are part of the trusted computing base. Near-term work should add provenance for training data, independent cross-checks, adversarial fixtures, held-out evaluators, and separation between proposer and verifier objectives.</li>
+<li><strong>Prove that coordination earns its cost:</strong> LatentCommBench finds that sophisticated hidden-state communication can underperform text while transmitting far more data, and shared memory introduces concurrency hazards. Multi-agent work should compare against strong single-agent and text baselines using end-to-end latency, payload, token, and reliability accounting. Formal protocols and dependency-aware parallelism are most useful where the task has genuine private evidence, separable expertise, or safe concurrency.</li>
+<li><strong>Generalize beyond narrow task and language distributions:</strong> Workflow stage, request framing, language, and domain-specific policies all change safety and completion behavior. Current results from humanitarian guardrails, Korean request forms, industrial operations, and professional coding show that average benchmark scores conceal contextual variation. Evaluation suites should cross product task intent with phrasing, language, tool permissions, workflow stage, and irreversible side effects.</li>
+</ol>
+<h2><strong>Concluding Overview</strong></h2>
+<p>This window depicts agent engineering becoming a systems discipline rather than a prompting exercise. The strongest papers ask whether work was actually executed, whether evidence survived, whether state changes were authorized, and whether a result can be independently verified. Long-horizon capability remains fragile: research reproduction, full projects, and enterprise workflows expose failures that short benchmarks hide. Memory is moving from passive retrieval toward governed, auditable state evolution. Safety is moving outward from the model toward signed task scopes, policy engines, isolated supervisors, and deterministic commitment gates. Planning is becoming more explicit through task-state models, dependency graphs, and selective repair. Self-improvement is advancing, but only credible when the acceptance signal is difficult for the proposer to game. Multi-agent systems face a similar burden of proof: added agents and latent channels must justify their coordination and communication costs. For builders, the practical architecture is layered: least-privilege tools, explicit task state, provenance-rich memory, checkpointed execution, evidence-backed supervision, and deterministic verification wherever possible. Learned judges remain useful for semantic ambiguity, but they should not be the only authority for irreversible actions or durable self-modification. Evaluation should report clean-task completion, attack success, recovery, resource use, and hidden side effects together. The field&#x27;s near-term opportunity is not simply smarter agents, but agents whose progress and failures are legible enough to govern.</p>
+<p>Read <a href="https://arxiv.org/abs/2612.03381v1" target="_blank" rel="noopener noreferrer">ReproBoundary</a> first for the empirical reliability baseline, then <a href="https://arxiv.org/abs/2612.03586v1" target="_blank" rel="noopener noreferrer">INTENT-PASSPORT</a> and <a href="https://arxiv.org/abs/2612.00080v1" target="_blank" rel="noopener noreferrer">Supervisor Placement</a> for enforceable safety architecture. Follow with <a href="https://arxiv.org/abs/2611.41270v1" target="_blank" rel="noopener noreferrer">WMem</a>, <a href="https://arxiv.org/abs/2612.03355v1" target="_blank" rel="noopener noreferrer">LatentCommBench</a>, and <a href="https://arxiv.org/abs/2611.40944v1" target="_blank" rel="noopener noreferrer">Local-First RSI</a> to understand durable state, coordination limits, and verifier-gated improvement.</p>
+<hr/>
+<h2><strong>Run Metadata</strong></h2>
+<ul>
+<li><strong>Topic</strong>: AI Agent</li>
+<li><strong>Generated On</strong>: 2026-12-02</li>
+<li><strong>Time Window</strong>: Last 7 days</li>
+<li><strong>Report Style</strong>: technical learning digest</li>
+<li><strong>Publication Range</strong>: 2026-11-30 to 2026-12-02</li>
+<li><strong>arXiv Query</strong>: <code>(cat:cs.CL OR cat:cs.AI OR cat:cs.LG) AND ((ti:&quot;llm&quot; OR abs:&quot;llm&quot; OR ti:&quot;large language model&quot; OR abs:&quot;large language model&quot; OR ti:&quot;large language models&quot; OR abs:&quot;large language models&quot; OR ti:&quot;language model&quot; OR abs:&quot;language model&quot;) AND (ti:&quot;agent&quot; OR abs:&quot;agent&quot; OR ti:&quot;agents&quot; OR abs:&quot;agents&quot; OR ti:&quot;agentic&quot; OR abs:&quot;agentic&quot; OR ti:&quot;tool use&quot; OR abs:&quot;tool use&quot; OR ti:&quot;tool-use&quot; OR abs:&quot;tool-use&quot; OR ti:&quot;function calling&quot; OR abs:&quot;function calling&quot; OR ti:&quot;planning&quot; OR abs:&quot;planning&quot; OR ti:&quot;multi-agent&quot; OR abs:&quot;multi-agent&quot; OR ti:&quot;multi agent&quot; OR abs:&quot;multi agent&quot; OR ti:&quot;memory&quot; OR abs:&quot;memory&quot; OR ti:&quot;long-horizon&quot; OR abs:&quot;long-horizon&quot; OR ti:&quot;web agent&quot; OR abs:&quot;web agent&quot; OR ti:&quot;software engineering agent&quot; OR abs:&quot;software engineering agent&quot; OR ti:&quot;coding agent&quot; OR abs:&quot;coding agent&quot; OR ti:&quot;workflow&quot; OR abs:&quot;workflow&quot;))</code></li>
+</ul>
+    </section>
+
+    <footer class="report-footer">
+      <p>Source metadata from arXiv. Follow paper links for primary details.</p>
+    </footer>
+  </article>
+</body>
+</html>
