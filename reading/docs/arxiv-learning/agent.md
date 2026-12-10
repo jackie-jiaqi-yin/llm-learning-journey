@@ -6,6 +6,7 @@ Use this index to follow how research on large language model agents changes ove
 
 <!-- arxiv-topic: agent -->
 <!-- arxiv-runs:start -->
+- [2026-12-09](reports/agent/2026-12-09.html)
 - [2026-12-02](reports/agent/2026-12-02.html)
 - [2026-11-25](reports/agent/2026-11-25.html)
 - [2026-11-18](reports/agent/2026-11-18.html)
