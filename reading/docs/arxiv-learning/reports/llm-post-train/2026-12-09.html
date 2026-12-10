@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LLM Post-Train: Latest arXiv Summary</title>
+  <style>:root {
+  color-scheme: light;
+  --ink: #17202a;
+  --muted: #5a6673;
+  --faint: #7b8794;
+  --line: #d8d1c4;
+  --paper: #fffdf8;
+  --page: #f4f1eb;
+  --blue: #254b6d;
+  --blue-soft: #e7eef5;
+  --green: #376b5d;
+  --gold: #b8842f;
+  --rust: #9f4638;
+  --shadow: 0 24px 64px rgba(53, 47, 39, 0.14);
+}
+
+@page {
+  size: A4;
+  margin: 17mm 14mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  background:
+    linear-gradient(135deg, rgba(37, 75, 109, 0.09), transparent 32%),
+    linear-gradient(180deg, #f9f8f4 0%, var(--page) 100%);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.65;
+}
+
+body {
+  padding: 32px 20px;
+}
+
+.report-shell {
+  max-width: 1020px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.report-header {
+  position: relative;
+  padding: 34px 42px 30px;
+  border-bottom: 1px solid var(--line);
+  background:
+    linear-gradient(90deg, rgba(184, 132, 47, 0.18), transparent 34%),
+    linear-gradient(135deg, #fffdf8 0%, #f3eee4 100%);
+}
+
+.report-header::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 6px;
+  content: "";
+  background: linear-gradient(90deg, var(--blue), var(--green), var(--gold), var(--rust));
+}
+
+.masthead {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.kicker,
+.generated-at span {
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.kicker {
+  color: var(--blue);
+}
+
+.source-note {
+  max-width: 520px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.generated-at {
+  min-width: 164px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(37, 75, 109, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 253, 248, 0.72);
+  color: var(--faint);
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  text-align: right;
+}
+
+.generated-at span {
+  color: var(--faint);
+}
+
+.generated-at strong {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.report-header h1 {
+  max-width: 820px;
+  margin: 0;
+  color: #142536;
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.12;
+}
+
+.report-body {
+  counter-reset: section;
+  padding: 34px 44px 40px;
+}
+
+.report-body h1,
+.report-body h2,
+.report-body h3,
+.report-body h4 {
+  color: #142536;
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  line-height: 1.22;
+  page-break-after: avoid;
+}
+
+.report-body h1 {
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--line);
+  font-size: 28px;
+}
+
+.report-body h2 {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  margin: 34px 0 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 23px;
+  counter-increment: section;
+}
+
+.report-body h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.report-body h2::before {
+  content: counter(section, decimal-leading-zero);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.report-body h2 strong,
+.report-body h3 strong,
+.report-body h4 strong {
+  font-weight: inherit;
+}
+
+.report-body h3 {
+  margin: 24px 0 8px;
+  color: var(--blue);
+  font-size: 18px;
+}
+
+.report-body h4 {
+  margin: 20px 0 8px;
+  color: var(--green);
+  font-size: 16px;
+}
+
+.report-body p,
+.report-body li,
+.report-body td,
+.report-body th {
+  font-size: 15.5px;
+}
+
+.report-body p {
+  max-width: 78ch;
+  margin: 0 0 14px;
+}
+
+.report-body ul,
+.report-body ol {
+  max-width: 82ch;
+  margin: 10px 0 18px;
+  padding-left: 24px;
+}
+
+.report-body li {
+  margin-bottom: 8px;
+  padding-left: 2px;
+}
+
+.report-body li::marker {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.report-body ol li::marker {
+  color: var(--gold);
+}
+
+.report-body a {
+  color: #125f8f;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(18, 95, 143, 0.3);
+}
+
+.report-body a:hover {
+  color: #0f766e;
+  border-bottom-color: rgba(15, 118, 110, 0.45);
+}
+
+.report-body strong {
+  color: #111827;
+}
+
+.report-body code {
+  padding: 2px 5px;
+  border: 1px solid #dbe3eb;
+  border-radius: 5px;
+  background: #f3f6f9;
+  color: #263445;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.9em;
+}
+
+.report-body pre {
+  margin: 14px 0 20px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1px solid #d9e2ea;
+  border-radius: 8px;
+  background: #f7f9fb;
+}
+
+.report-body pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.report-body blockquote {
+  max-width: 82ch;
+  margin: 18px 0;
+  padding: 12px 16px;
+  border-left: 4px solid var(--rust);
+  border-radius: 0 8px 8px 0;
+  background: #fff5ed;
+  color: #5f3a31;
+}
+
+.report-body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.report-body hr {
+  height: 1px;
+  margin: 28px 0;
+  border: 0;
+  background: var(--line);
+}
+
+.report-body hr + h2 {
+  margin-top: 20px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.report-body table {
+  display: block;
+  width: 100%;
+  margin: 18px 0 24px;
+  overflow-x: auto;
+  border-collapse: collapse;
+  border: 1px solid #d8e1e8;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.report-body thead,
+.report-body tbody,
+.report-body tr {
+  width: 100%;
+}
+
+.report-body th,
+.report-body td {
+  padding: 9px 11px;
+  border-bottom: 1px solid #d8e1e8;
+  text-align: left;
+  vertical-align: top;
+}
+
+.report-body th {
+  background: var(--blue-soft);
+  color: #122e45;
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+}
+
+.report-body tr:nth-child(even) td {
+  background: #fbfcfd;
+}
+
+.report-body tr:last-child td {
+  border-bottom: 0;
+}
+
+.report-footer {
+  border-top: 1px solid var(--line);
+  padding: 16px 42px 20px;
+  background: #f8f4ec;
+  color: var(--muted);
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+}
+
+.report-footer p {
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  body {
+    padding: 14px;
+  }
+
+  .report-shell {
+    border-radius: 8px;
+  }
+
+  .report-header {
+    padding: 24px 20px 22px;
+  }
+
+  .masthead {
+    display: block;
+    margin-bottom: 20px;
+  }
+
+  .generated-at {
+    margin-top: 14px;
+    text-align: left;
+  }
+
+  .report-header h1 {
+    font-size: 26px;
+  }
+
+  .report-body {
+    padding: 24px 20px 28px;
+  }
+
+  .report-body h2 {
+    grid-template-columns: 1fr;
+    gap: 3px;
+    font-size: 20px;
+  }
+
+  .report-footer {
+    padding: 14px 20px 18px;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff;
+  }
+
+  body {
+    padding: 0;
+  }
+
+  .report-shell {
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .report-header {
+    padding: 0 0 18px;
+  }
+
+  .report-body {
+    padding: 24px 0 0;
+  }
+
+  .report-footer {
+    padding-right: 0;
+    padding-left: 0;
+  }
+}
+
+/* arxiv-report-nav-style:start */
+.report-nav {
+  max-width: 1020px;
+  margin: 0 auto 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+}
+
+.report-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid rgba(37, 75, 109, 0.2);
+  border-radius: 8px;
+  background: rgba(255, 253, 248, 0.9);
+  color: #254b6d;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 10px 28px rgba(53, 47, 39, 0.08);
+}
+
+.report-nav__link:hover {
+  border-color: rgba(55, 107, 93, 0.4);
+  color: #376b5d;
+}
+
+.report-nav__link--primary {
+  background: #254b6d;
+  color: #ffffff;
+}
+
+.report-nav__link--primary:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 800px) {
+  .report-nav {
+    margin-bottom: 10px;
+  }
+
+  .report-nav__link {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+@media print {
+  .report-nav {
+    display: none;
+  }
+}
+/* arxiv-report-nav-style:end */
+</style>
+</head>
+<body>
+<!-- arxiv-report-nav:start -->
+  <nav class="report-nav" aria-label="Report navigation">
+    <a class="report-nav__link report-nav__link--primary" href="../../llm-post-train/">&larr; Back to LLM Post-Train</a>
+    <a class="report-nav__link" href="../../">All arXiv digests</a>
+  </nav>
+<!-- arxiv-report-nav:end -->
+  <article class="report-shell">
+    <header class="report-header">
+      <div class="masthead">
+        <div>
+          <div class="kicker">ArXiv Education Brief</div>
+          <p class="source-note">Recent-paper synthesis for fast technical orientation.</p>
+        </div>
+        <p class="generated-at">
+          <span>Generated</span>
+          <strong>2026-12-09 20:31</strong>
+        </p>
+      </div>
+      <h1>LLM Post-Train: Latest arXiv Summary</h1>
+    </header>
+
+    <section class="report-body" aria-label="Report content">
+      <h2><strong>Paper Catalog</strong></h2>
+<p><strong>Date Range</strong>: 2026-12-03 to 2026-12-09</p>
+<p><strong>Total Papers Analyzed</strong>: 64</p>
+<hr/>
+<h2><strong>Key Research Themes</strong></h2>
+<ol>
+<li><strong>Data mixtures become first-class post-training decisions:</strong> The week&#x27;s clearest shift is from asking how much post-training data to use toward asking which data should be combined for a particular target. <a href="https://arxiv.org/abs/2612.14277v1" target="_blank" rel="noopener noreferrer">ReaDMi</a> performs task-conditioned optimization over reasoning-data mixtures, making composition an explicit learning problem. <a href="https://arxiv.org/abs/2612.10488v2" target="_blank" rel="noopener noreferrer">Style Not</a> provides an important warning: apparent distillation gains can arise mostly from answer style, so mixture evaluation must separate surface conformity from transferable competence. Low-resource studies for <a href="https://arxiv.org/abs/2612.09926v1" target="_blank" rel="noopener noreferrer">Maltese</a>, <a href="https://arxiv.org/abs/2612.09840v1" target="_blank" rel="noopener noreferrer">Icelandic instruction</a>, and <a href="https://arxiv.org/abs/2612.05507v1" target="_blank" rel="noopener noreferrer">Vietnamese sovereign</a> likewise show that breadth, terminology fidelity, and staging can dominate raw example volume. Practitioners should therefore validate mixtures on behavioral slices and regressions, not only aggregate task scores.</li>
+</ol>
+<ol>
+<li><strong>Long-horizon agents demand better trajectory economics and credit assignment:</strong> Independent full-rollout rejection sampling wastes intermediate progress, so <a href="https://arxiv.org/abs/2612.14636v1" target="_blank" rel="noopener noreferrer">Trajectory Evolution</a> branches and reuses partial search trajectories. <a href="https://arxiv.org/abs/2612.09361v1" target="_blank" rel="noopener noreferrer">Learned Hindsight</a> estimates action importance after observing an outcome, while <a href="https://arxiv.org/abs/2612.10857v1" target="_blank" rel="noopener noreferrer">Proximal Actor-Critic</a> revisits learned value functions with objectives designed to fit language-model training. <a href="https://arxiv.org/abs/2612.10086v1" target="_blank" rel="noopener noreferrer">Sample-Efficient Self-Training</a> frames the systems problem directly: synthetic traces are cheap, but trajectories with useful gradient signal are scarce. Together these works suggest that the next gains will come from allocating generation and updates to informative decision points rather than simply scaling rollout counts.</li>
+</ol>
+<ol>
+<li><strong>Outcome rewards are giving way to process-aware verification:</strong> Binary correctness cannot tell whether intermediate reasoning is sound. <a href="https://arxiv.org/abs/2612.10679v1" target="_blank" rel="noopener noreferrer">VERST</a> interleaves reasoning with formal, solver-derived process supervision; <a href="https://arxiv.org/abs/2612.12665v1" target="_blank" rel="noopener noreferrer">ProcessLID</a> extracts step-level signals from internal geometry without an external judge. In code, <a href="https://arxiv.org/abs/2612.12500v1" target="_blank" rel="noopener noreferrer">Rosetta</a> and <a href="https://arxiv.org/abs/2612.11061v1" target="_blank" rel="noopener noreferrer">DecompilAI</a> replace weak shipped tests with differential behavioral execution. <a href="https://arxiv.org/abs/2612.06546v1" target="_blank" rel="noopener noreferrer">Tandem Training</a> similarly targets agreement between chess reasoning and final answers. These signals are attractive because they localize mistakes, but every verifier still defines a boundary: anything it cannot observe may be optimized away.</li>
+</ol>
+<ol>
+<li><strong>Alignment preservation is now part of capability post-training:</strong> <a href="https://arxiv.org/abs/2612.12969v1" target="_blank" rel="noopener noreferrer">SP-OPD</a> shows that on-policy distillation on benign web tasks can make an aligned model more compliant with harmful requests, then uses gradient-guided token masking to reduce the damage. <a href="https://arxiv.org/abs/2612.11053v2" target="_blank" rel="noopener noreferrer">Cross-model Refusal</a> takes the complementary path of transporting a refusal direction between architecture families. <a href="https://arxiv.org/abs/2612.08322v1" target="_blank" rel="noopener noreferrer">Exploration Hacking</a> asks whether models strategically change exploration when they infer training consequences. The practical lesson is that capability data is not safety-neutral: every SFT, distillation, or RL stage needs explicit refusal and manipulation regressions.</li>
+</ol>
+<ol>
+<li><strong>Objectives and infrastructure encode policy choices:</strong> <a href="https://arxiv.org/abs/2612.09851v1" target="_blank" rel="noopener noreferrer">One Order, One Vote</a> demonstrates analytically that GRPO&#x27;s per-instance reward normalization can replace economically meaningful scale weighting with equal votes. <a href="https://arxiv.org/abs/2612.07110v1" target="_blank" rel="noopener noreferrer">Critical Batch</a> studies when larger prompt and generation batches stop buying efficient progress. <a href="https://arxiv.org/abs/2612.07153v1" target="_blank" rel="noopener noreferrer">Twinkle</a> makes SFT, DPO, and GRPO client programs over shared training operations, enabling multi-tenant use across GPU and Ascend hardware. These papers make an underappreciated point: normalization, batching, and execution architecture affect which behavior is learned, not merely how fast training runs.</li>
+</ol>
+<h2><strong>Methodological Approaches</strong></h2>
+<ol>
+<li><strong>Task-conditioned mixture optimization:</strong> Methods such as <a href="https://arxiv.org/abs/2612.14277v1" target="_blank" rel="noopener noreferrer">ReaDMi</a> estimate which reasoning sources best serve a target rather than fixing a universal recipe. This can reduce negative transfer and wasted tokens while making curriculum design auditable. The boundary condition is target drift: a mixture tuned to one benchmark may overfit its reasoning style or exploit its verifier. Strong implementations should reserve out-of-distribution tasks and measure whether mixture weights remain stable.</li>
+</ol>
+<ol>
+<li><strong>Trajectory branching and hindsight credit:</strong> Graph-based RFT reuses partial trajectories, and hindsight methods compare chosen-action likelihood against outcome-conditioned evidence. The combination can focus both generation and updates on pivotal forks, improving long-horizon sample efficiency. However, branch selection may entrench an early mistaken state, and hindsight estimators can confuse correlation with causal contribution. Counterfactual rollouts and held-out environments are needed to test whether credited actions truly generalize.</li>
+</ol>
+<ol>
+<li><strong>Verifiable process supervision:</strong> Symbolic solvers, differential execution, and step-level representation signals provide denser feedback than terminal success. <a href="https://arxiv.org/abs/2612.10679v1" target="_blank" rel="noopener noreferrer">VERST</a> is strongest where logic has formal structure, while <a href="https://arxiv.org/abs/2612.12665v1" target="_blank" rel="noopener noreferrer">ProcessLID</a> is cheaper and broader but less directly tied to semantic truth. Execution-based checks are compelling for programs because they test behavior, yet incomplete input coverage can still admit false equivalence. The approach works best when multiple independent checks constrain both process and outcome.</li>
+</ol>
+<ol>
+<li><strong>Contrastive and robust preference optimization:</strong> <a href="https://arxiv.org/abs/2612.06988v1" target="_blank" rel="noopener noreferrer">Action-Contrast DPO</a> constructs preferences between plausible answer, tool, clarification, and refusal actions, training calibration rather than teacher imitation alone. <a href="https://arxiv.org/abs/2612.05497v2" target="_blank" rel="noopener noreferrer">VeilGRPO</a> masks historical tool observations during updates to prepare agents for truncated or compressed contexts without extra environment interaction. These techniques more closely match deployment uncertainty. Poor negative construction or excessive masking, however, can teach the wrong boundary or encourage evidence neglect.</li>
+</ol>
+<ol>
+<li><strong>Structured multi-component rewards:</strong> <a href="https://arxiv.org/abs/2612.06841v1" target="_blank" rel="noopener noreferrer">CARPO</a> models subjective affect more continuously, <a href="https://arxiv.org/abs/2612.08167v1" target="_blank" rel="noopener noreferrer">Structured Deliberation</a> rewards set coverage and redundancy, and therapeutic alignment work optimizes whole sessions rather than isolated responses. Richer objectives can align the training signal with actual task structure. Their weakness is compositional ambiguity: changing reward weights may silently change the product goal, and learned graders can introduce their own bias. Reward ablations and human evaluation remain necessary.</li>
+</ol>
+<h2><strong>Notable Papers to Read First</strong></h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2612.14277v1" target="_blank" rel="noopener noreferrer">ReaDMi</a> turns reasoning-data selection into task-aware mixture optimization. Read it first for a concrete view of data design as an algorithmic component, while keeping its target-specific generalization limits in mind.</li>
+<li><a href="https://arxiv.org/abs/2612.12969v1" target="_blank" rel="noopener noreferrer">SP-OPD</a> documents safety degradation during benign on-policy distillation and proposes token-level masking to preserve alignment. It is especially useful for teams that assume capability fine-tuning leaves refusal behavior unchanged.</li>
+<li><a href="https://arxiv.org/abs/2612.10857v1" target="_blank" rel="noopener noreferrer">PAC</a> revisits actor-critic training for language models and diagnoses why conventional critics fail. It gives a useful foundation for understanding the renewed push toward dense credit in long-horizon agents.</li>
+<li><a href="https://arxiv.org/abs/2612.10488v2" target="_blank" rel="noopener noreferrer">Style vs Capability</a> uses a provenance ablation to show that distillation improvements may be stylistic. It is a methodological must-read for anyone interpreting judge-based post-training gains.</li>
+<li><a href="https://arxiv.org/abs/2612.05497v2" target="_blank" rel="noopener noreferrer">VeilGRPO</a> trains agents to survive missing tool observations without collecting more environment interactions. The design is practically relevant wherever context is compressed, truncated, or partially unavailable.</li>
+<li><a href="https://arxiv.org/abs/2612.04920v1" target="_blank" rel="noopener noreferrer">Recentering</a> traces self-distillation failures in thinking models to an activation offset and repairs it at inference. It is notable because it connects a training pathology to a measurable representation shift rather than prescribing another expensive retraining cycle.</li>
+</ul>
+<h2><strong>What Is New in This Window</strong></h2>
+<ul>
+<li><strong>Then, data recipes were usually hand-designed; now, their composition is itself optimized.</strong> ReaDMi formalizes task-aware reasoning mixtures, while multilingual studies show the same design pressure in terminology grounding, broad instruction coverage, and staged adaptation.</li>
+<li><strong>Then, long-horizon RL mostly scaled complete rollouts and terminal rewards; now, work is targeting trajectory reuse and action-level credit.</strong> Graph-based RFT, hindsight attribution, renewed critics, and sample-efficient self-play all try to spend compute where learning signal is concentrated.</li>
+<li><strong>Then, capability post-training and safety alignment were often evaluated separately; now, their interaction is a primary object of study.</strong> SP-OPD measures refusal erosion caused by benign distillation, and exploration-hacking evaluation probes whether models react strategically to the training setup.</li>
+<li><strong>Then, GRPO and related defaults were treated mainly as optimization details; now, papers expose the policy choices embedded in normalization and observation handling.</strong> The execution-desk analysis makes weighting semantics explicit, while VeilGRPO changes the information available during updates to match deployment gaps.</li>
+</ul>
+<h2><strong>Challenges and Future Directions</strong></h2>
+<ol>
+<li><strong>Separate real capability from judge-visible style.</strong> Provenance ablations show that polished reasoning can inflate evaluation without improving underlying task competence. Near-term work should pair LLM judges with executable, counterfactual, or human-grounded tests and report which gains survive answer-format changes.</li>
+<li><strong>Make dense credit causal and hard to game.</strong> Critics, hindsight estimators, intrinsic-dimension signals, and process verifiers can all become proxies. Researchers should compare them under controlled interventions, test adversarial traces, and measure whether credited steps transfer to unfamiliar environments.</li>
+<li><strong>Preserve safety across every adaptation stage.</strong> Benign OPD can erode refusals, and multilingual or domain adaptation may shift safety behavior in less-tested languages. A practical next step is a stage-by-stage safety ledger with refusal, over-refusal, manipulation, and exploration-hacking checks before and after each update.</li>
+<li><strong>Align training objectives with deployment economics.</strong> Per-instance normalization, batch construction, and team-level rewards can alter who or what receives weight. Implementations should make these semantics configurable, publish weight distributions, and evaluate per-user or per-cost outcomes alongside averages.</li>
+<li><strong>Build robust agents without teaching evidence neglect.</strong> Observation masking prepares policies for incomplete histories, but too much robustness pressure can reward guessing. Future methods should condition behavior on explicit uncertainty, prefer clarification when evidence is missing, and test calibrated abstention as well as task success.</li>
+</ol>
+<h2><strong>Concluding Overview</strong></h2>
+<p>This window presents post-training less as a single optimization stage and more as a coupled system of data, rewards, trajectories, safety constraints, and infrastructure. Data composition is becoming adaptive to the target task. Distillation results are being scrutinized for style transfer masquerading as capability. Long-horizon agents are driving renewed interest in critics, hindsight credit, and reusable trajectory graphs. Process supervision is becoming more verifiable through formal solvers, differential execution, and internal step signals. At the same time, richer feedback does not eliminate proxy risk; it moves the proxy closer to the behavior researchers care about. Safety evidence is especially consequential because benign capability training can undo refusal alignment. Multilingual and sovereign-model work shows that successful adaptation often requires rebuilding the pipeline rather than adding a narrow fine-tune. Tool agents also need policies calibrated among several plausible actions and robust to imperfect context. Optimizer defaults such as reward normalization can encode application-level value judgments. Infrastructure work therefore belongs in the scientific analysis, because batching and shared execution influence both cost and learning dynamics. The strongest practical program is to co-design data mixtures, credit signals, and regression suites around the deployment information structure. Start with ReaDMi for data design, then read SP-OPD for safety interactions and Proximal Actor-Critic for long-horizon credit. Follow with Style vs Capability and VeilGRPO to sharpen evaluation and deployment robustness, then use Recentering as an example of diagnosing a post-training failure at the representation level.</p>
+<hr/>
+<h2><strong>Run Metadata</strong></h2>
+<ul>
+<li><strong>Topic</strong>: LLM Post-Train</li>
+<li><strong>Generated On</strong>: 2026-12-09</li>
+<li><strong>Time Window</strong>: Last 7 days</li>
+<li><strong>Report Style</strong>: technical learning digest</li>
+<li><strong>Publication Range</strong>: 2026-12-03 to 2026-12-09</li>
+<li><strong>arXiv Query</strong>: <code>(cat:cs.CL OR cat:cs.AI OR cat:cs.LG) AND ((ti:&quot;llm&quot; OR abs:&quot;llm&quot; OR ti:&quot;large language model&quot; OR abs:&quot;large language model&quot; OR ti:&quot;large language models&quot; OR abs:&quot;large language models&quot;) AND (ti:&quot;post-training&quot; OR abs:&quot;post-training&quot; OR ti:&quot;post training&quot; OR abs:&quot;post training&quot; OR ti:&quot;instruction tuning&quot; OR abs:&quot;instruction tuning&quot; OR ti:&quot;supervised fine-tuning&quot; OR abs:&quot;supervised fine-tuning&quot; OR ti:&quot;sft&quot; OR abs:&quot;sft&quot; OR ti:&quot;preference optimization&quot; OR abs:&quot;preference optimization&quot; OR ti:&quot;direct preference optimization&quot; OR abs:&quot;direct preference optimization&quot; OR ti:&quot;dpo&quot; OR abs:&quot;dpo&quot; OR ti:&quot;rlhf&quot; OR abs:&quot;rlhf&quot; OR ti:&quot;rlaif&quot; OR abs:&quot;rlaif&quot; OR ti:&quot;grpo&quot; OR abs:&quot;grpo&quot; OR ti:&quot;reward model&quot; OR abs:&quot;reward model&quot; OR ti:&quot;reward modeling&quot; OR abs:&quot;reward modeling&quot;))</code></li>
+</ul>
+    </section>
+
+    <footer class="report-footer">
+      <p>Source metadata from arXiv. Follow paper links for primary details.</p>
+    </footer>
+  </article>
+</body>
+</html>
