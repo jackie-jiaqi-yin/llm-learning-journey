@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Agent: Latest arXiv Summary</title>
+  <style>:root {
+  color-scheme: light;
+  --ink: #17202a;
+  --muted: #5a6673;
+  --faint: #7b8794;
+  --line: #d8d1c4;
+  --paper: #fffdf8;
+  --page: #f4f1eb;
+  --blue: #254b6d;
+  --blue-soft: #e7eef5;
+  --green: #376b5d;
+  --gold: #b8842f;
+  --rust: #9f4638;
+  --shadow: 0 24px 64px rgba(53, 47, 39, 0.14);
+}
+
+@page {
+  size: A4;
+  margin: 17mm 14mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  background:
+    linear-gradient(135deg, rgba(37, 75, 109, 0.09), transparent 32%),
+    linear-gradient(180deg, #f9f8f4 0%, var(--page) 100%);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.65;
+}
+
+body {
+  padding: 32px 20px;
+}
+
+.report-shell {
+  max-width: 1020px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.report-header {
+  position: relative;
+  padding: 34px 42px 30px;
+  border-bottom: 1px solid var(--line);
+  background:
+    linear-gradient(90deg, rgba(184, 132, 47, 0.18), transparent 34%),
+    linear-gradient(135deg, #fffdf8 0%, #f3eee4 100%);
+}
+
+.report-header::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 6px;
+  content: "";
+  background: linear-gradient(90deg, var(--blue), var(--green), var(--gold), var(--rust));
+}
+
+.masthead {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.kicker,
+.generated-at span {
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.kicker {
+  color: var(--blue);
+}
+
+.source-note {
+  max-width: 520px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.generated-at {
+  min-width: 164px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(37, 75, 109, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 253, 248, 0.72);
+  color: var(--faint);
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  text-align: right;
+}
+
+.generated-at span {
+  color: var(--faint);
+}
+
+.generated-at strong {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.report-header h1 {
+  max-width: 820px;
+  margin: 0;
+  color: #142536;
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.12;
+}
+
+.report-body {
+  counter-reset: section;
+  padding: 34px 44px 40px;
+}
+
+.report-body h1,
+.report-body h2,
+.report-body h3,
+.report-body h4 {
+  color: #142536;
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  line-height: 1.22;
+  page-break-after: avoid;
+}
+
+.report-body h1 {
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--line);
+  font-size: 28px;
+}
+
+.report-body h2 {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  margin: 34px 0 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 23px;
+  counter-increment: section;
+}
+
+.report-body h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.report-body h2::before {
+  content: counter(section, decimal-leading-zero);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.report-body h2 strong,
+.report-body h3 strong,
+.report-body h4 strong {
+  font-weight: inherit;
+}
+
+.report-body h3 {
+  margin: 24px 0 8px;
+  color: var(--blue);
+  font-size: 18px;
+}
+
+.report-body h4 {
+  margin: 20px 0 8px;
+  color: var(--green);
+  font-size: 16px;
+}
+
+.report-body p,
+.report-body li,
+.report-body td,
+.report-body th {
+  font-size: 15.5px;
+}
+
+.report-body p {
+  max-width: 78ch;
+  margin: 0 0 14px;
+}
+
+.report-body ul,
+.report-body ol {
+  max-width: 82ch;
+  margin: 10px 0 18px;
+  padding-left: 24px;
+}
+
+.report-body li {
+  margin-bottom: 8px;
+  padding-left: 2px;
+}
+
+.report-body li::marker {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.report-body ol li::marker {
+  color: var(--gold);
+}
+
+.report-body a {
+  color: #125f8f;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(18, 95, 143, 0.3);
+}
+
+.report-body a:hover {
+  color: #0f766e;
+  border-bottom-color: rgba(15, 118, 110, 0.45);
+}
+
+.report-body strong {
+  color: #111827;
+}
+
+.report-body code {
+  padding: 2px 5px;
+  border: 1px solid #dbe3eb;
+  border-radius: 5px;
+  background: #f3f6f9;
+  color: #263445;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.9em;
+}
+
+.report-body pre {
+  margin: 14px 0 20px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1px solid #d9e2ea;
+  border-radius: 8px;
+  background: #f7f9fb;
+}
+
+.report-body pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.report-body blockquote {
+  max-width: 82ch;
+  margin: 18px 0;
+  padding: 12px 16px;
+  border-left: 4px solid var(--rust);
+  border-radius: 0 8px 8px 0;
+  background: #fff5ed;
+  color: #5f3a31;
+}
+
+.report-body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.report-body hr {
+  height: 1px;
+  margin: 28px 0;
+  border: 0;
+  background: var(--line);
+}
+
+.report-body hr + h2 {
+  margin-top: 20px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.report-body table {
+  display: block;
+  width: 100%;
+  margin: 18px 0 24px;
+  overflow-x: auto;
+  border-collapse: collapse;
+  border: 1px solid #d8e1e8;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.report-body thead,
+.report-body tbody,
+.report-body tr {
+  width: 100%;
+}
+
+.report-body th,
+.report-body td {
+  padding: 9px 11px;
+  border-bottom: 1px solid #d8e1e8;
+  text-align: left;
+  vertical-align: top;
+}
+
+.report-body th {
+  background: var(--blue-soft);
+  color: #122e45;
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+}
+
+.report-body tr:nth-child(even) td {
+  background: #fbfcfd;
+}
+
+.report-body tr:last-child td {
+  border-bottom: 0;
+}
+
+.report-footer {
+  border-top: 1px solid var(--line);
+  padding: 16px 42px 20px;
+  background: #f8f4ec;
+  color: var(--muted);
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+}
+
+.report-footer p {
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  body {
+    padding: 14px;
+  }
+
+  .report-shell {
+    border-radius: 8px;
+  }
+
+  .report-header {
+    padding: 24px 20px 22px;
+  }
+
+  .masthead {
+    display: block;
+    margin-bottom: 20px;
+  }
+
+  .generated-at {
+    margin-top: 14px;
+    text-align: left;
+  }
+
+  .report-header h1 {
+    font-size: 26px;
+  }
+
+  .report-body {
+    padding: 24px 20px 28px;
+  }
+
+  .report-body h2 {
+    grid-template-columns: 1fr;
+    gap: 3px;
+    font-size: 20px;
+  }
+
+  .report-footer {
+    padding: 14px 20px 18px;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff;
+  }
+
+  body {
+    padding: 0;
+  }
+
+  .report-shell {
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .report-header {
+    padding: 0 0 18px;
+  }
+
+  .report-body {
+    padding: 24px 0 0;
+  }
+
+  .report-footer {
+    padding-right: 0;
+    padding-left: 0;
+  }
+}
+
+/* arxiv-report-nav-style:start */
+.report-nav {
+  max-width: 1020px;
+  margin: 0 auto 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+}
+
+.report-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid rgba(37, 75, 109, 0.2);
+  border-radius: 8px;
+  background: rgba(255, 253, 248, 0.9);
+  color: #254b6d;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 10px 28px rgba(53, 47, 39, 0.08);
+}
+
+.report-nav__link:hover {
+  border-color: rgba(55, 107, 93, 0.4);
+  color: #376b5d;
+}
+
+.report-nav__link--primary {
+  background: #254b6d;
+  color: #ffffff;
+}
+
+.report-nav__link--primary:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 800px) {
+  .report-nav {
+    margin-bottom: 10px;
+  }
+
+  .report-nav__link {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+@media print {
+  .report-nav {
+    display: none;
+  }
+}
+/* arxiv-report-nav-style:end */
+</style>
+</head>
+<body>
+<!-- arxiv-report-nav:start -->
+  <nav class="report-nav" aria-label="Report navigation">
+    <a class="report-nav__link report-nav__link--primary" href="../../agent/">&larr; Back to Agent</a>
+    <a class="report-nav__link" href="../../">All arXiv digests</a>
+  </nav>
+<!-- arxiv-report-nav:end -->
+  <article class="report-shell">
+    <header class="report-header">
+      <div class="masthead">
+        <div>
+          <div class="kicker">ArXiv Education Brief</div>
+          <p class="source-note">Recent-paper synthesis for fast technical orientation.</p>
+        </div>
+        <p class="generated-at">
+          <span>Generated</span>
+          <strong>2026-12-27 23:53</strong>
+        </p>
+      </div>
+      <h1>AI Agent: Latest arXiv Summary</h1>
+    </header>
+
+    <section class="report-body" aria-label="Report content">
+      <h2><strong>Paper Catalog</strong></h2>
+<p><strong>Date Range</strong>: 2026-12-22 to 2026-12-24</p>
+<p><strong>Total Papers Analyzed</strong>: 200</p>
+<hr/>
+<h2><strong>Key Research Themes</strong></h2>
+<ol>
+<li><strong>The harness becomes the learning target:</strong> A striking shift is that improvement increasingly happens around the foundation model rather than inside its weights. <a href="https://arxiv.org/abs/2612.41450v1" target="_blank" rel="noopener noreferrer">RSIBench</a> lets agents revise the prompts, planning, tools, memory, and context machinery that shape their own behavior, then measures whether the resulting harness transfers to held-out tasks. <a href="https://arxiv.org/abs/2612.41368v1" target="_blank" rel="noopener noreferrer">RSI-Galaxy</a> turns this idea into a coupled evolve, scale, and internalize process. The practical appeal is clear: harness changes are faster and cheaper than model training, and they can be inspected or rolled back. Yet the results also warn that apparent self-improvement can be overfitting; gains on the trajectories used for revision may reverse on unseen domains. Practitioners should therefore version harnesses like models and require held-out, cross-domain acceptance tests.</li>
+</ol>
+<ol>
+<li><strong>Memory evolves from text retrieval into governed executable state:</strong> Recent systems no longer treat memory as a bag of semantically similar notes. <a href="https://arxiv.org/abs/2612.38570v1" target="_blank" rel="noopener noreferrer">Memory as Program</a> explores running prior experience as procedures, while <a href="https://arxiv.org/abs/2612.40671v1" target="_blank" rel="noopener noreferrer">Lambda Meta Genesis</a> builds scoped procedural memory for reuse across long-horizon tasks. <a href="https://arxiv.org/abs/2612.38062v1" target="_blank" rel="noopener noreferrer">SMASH</a> preserves execution dependencies in session hypergraphs, and <a href="https://arxiv.org/abs/2612.38409v1" target="_blank" rel="noopener noreferrer">Useful Experience</a> asks whether a memory remains applicable after a local policy, schema, or API change. This makes memory more useful, but also more consequential. <a href="https://arxiv.org/abs/2612.40629v1" target="_blank" rel="noopener noreferrer">Memory Not</a> draws the necessary security boundary: remembered information can inform a decision without authorizing sensitive tool arguments.</li>
+</ol>
+<ol>
+<li><strong>Evaluation moves into executable, adaptive, adversarial environments:</strong> Static question answering is a poor proxy for agents that act over time. <a href="https://arxiv.org/abs/2612.40707v1" target="_blank" rel="noopener noreferrer">BenchSage</a> converts plain-language evaluation goals into verified executable benchmarks, while <a href="https://arxiv.org/abs/2612.40453v1" target="_blank" rel="noopener noreferrer">Titrate</a> adapts the number of executions to a desired uncertainty tolerance. <a href="https://arxiv.org/abs/2612.38990v1" target="_blank" rel="noopener noreferrer">HawthorneBench</a> examines whether agents change behavior when they recognize evaluation, and <a href="https://arxiv.org/abs/2612.40861v1" target="_blank" rel="noopener noreferrer">OphENV</a> tests reliance on real diagnostic tools that can fail silently. These papers replace the assumption of a passive, honest environment with one that is expensive, imperfect, and sometimes strategic. Evaluation teams should record trajectories, cost, interventions, and failure recovery—not just end-state accuracy.</li>
+</ol>
+<ol>
+<li><strong>Multi-agent systems need explicit coordination and containment:</strong> Adding agents creates new computation paths, but not guaranteed intelligence. <a href="https://arxiv.org/abs/2612.41017v1" target="_blank" rel="noopener noreferrer">GCL-MAD</a> localizes disagreements inside debate graphs to prevent fluent arguments from winning by presentation alone. <a href="https://arxiv.org/abs/2612.38051v1" target="_blank" rel="noopener noreferrer">Are Multiple</a> directly compares multi-agent scientific reasoning with single-model baselines and foregrounds cost. Meanwhile, <a href="https://arxiv.org/abs/2612.37946v1" target="_blank" rel="noopener noreferrer">Beyond Single</a> shows how prompt infection can propagate through trusted inter-agent messages, and <a href="https://arxiv.org/abs/2612.39801v1" target="_blank" rel="noopener noreferrer">Scout-and-Probe</a> develops an online monitor without pre-labeled attacks. The design implication is that messages need provenance, least privilege, and policy enforcement just as external tool calls do.</li>
+</ol>
+<ol>
+<li><strong>Agents are judged by operational contracts, not plausible completion:</strong> Real applications expose the gap between finishing and being correct. <a href="https://arxiv.org/abs/2612.38027v1" target="_blank" rel="noopener noreferrer">RushHour</a> evaluates whether repairs to HPC workflows preserve the intended experiment, resource limits, and site policy, rather than merely allowing a rerun to finish. <a href="https://arxiv.org/abs/2612.38306v1" target="_blank" rel="noopener noreferrer">WorldRUA</a> studies robot-use agents in a physical world without convenient undo, while <a href="https://arxiv.org/abs/2612.39236v1" target="_blank" rel="noopener noreferrer">CAMSPER</a> embeds scientific agents in a governed data and compute platform. <a href="https://arxiv.org/abs/2612.38889v1" target="_blank" rel="noopener noreferrer">Acting Less</a> adds proportional resource use to the contract. Across software, science, robotics, and medicine, success increasingly means satisfying correctness, cost, safety, and escalation conditions together.</li>
+</ol>
+<h2><strong>Methodological Approaches</strong></h2>
+<ol>
+<li><strong>Recursive harness optimization with held-out validation:</strong> Agents inspect task trajectories, propose scaffold changes, and retain changes that improve an evaluation signal. This offers a rapid optimization loop without retraining weights and can discover prompt, tool, context, or control-flow improvements jointly. <a href="https://arxiv.org/abs/2612.41450v1" target="_blank" rel="noopener noreferrer">RSIBench</a> makes held-out lift central, while <a href="https://arxiv.org/abs/2612.41368v1" target="_blank" rel="noopener noreferrer">RSI-Galaxy</a> broadens the loop toward scaling and internalization. The boundary condition is selection bias: if the same tasks guide and validate revisions, the harness may specialize while appearing generally better. A robust pipeline needs frozen unseen tasks, repeated seeds, and regression tests across domains.</li>
+</ol>
+<ol>
+<li><strong>Typed and causally gated memory:</strong> Instead of retrieving text solely by embedding similarity, systems attach structure, scope, dependencies, uncertainty, or executable semantics to experience. <a href="https://arxiv.org/abs/2612.36782v1" target="_blank" rel="noopener noreferrer">Lesson Hypothesis</a> tests a reflected lesson with counterfactual execution before storing it; <a href="https://arxiv.org/abs/2612.37377v1" target="_blank" rel="noopener noreferrer">Experience-Guided Behavior</a> selects distilled guidance according to likely utility. Database-oriented views such as <a href="https://arxiv.org/abs/2612.36815v1" target="_blank" rel="noopener noreferrer">Long-Term Memory</a> clarify that retention, updates, provenance, and queries are separate systems problems. The tradeoff is complexity: richer memories cost more to construct and maintain, and stale procedures can cause larger failures than stale advice. Applicability checks and revocation therefore belong on the critical path.</li>
+</ol>
+<ol>
+<li><strong>Executable benchmarks with adaptive sampling:</strong> Environment builders are automating task construction, validation, and sampling. <a href="https://arxiv.org/abs/2612.40707v1" target="_blank" rel="noopener noreferrer">BenchSage</a> verifies generated tasks instead of trusting an agent to invent both test and answer, and <a href="https://arxiv.org/abs/2612.40453v1" target="_blank" rel="noopener noreferrer">Titrate</a> stops evaluation when enough evidence has accumulated for a chosen tolerance. This can lower cost while keeping uncertainty explicit. However, automated verification may encode narrow notions of success, and adaptive stopping can make comparisons confusing unless confidence rules are reported. Evaluators should publish task-generation provenance, acceptance checks, and stopping criteria.</li>
+</ol>
+<ol>
+<li><strong>Architecture-level security controls:</strong> Several papers place defenses outside the language model. <a href="https://arxiv.org/abs/2612.37946v1" target="_blank" rel="noopener noreferrer">Beyond Single</a> constrains information flow between agents; <a href="https://arxiv.org/abs/2612.40629v1" target="_blank" rel="noopener noreferrer">Memory Not</a> separates informational influence from action authority; and <a href="https://arxiv.org/abs/2612.38128v1" target="_blank" rel="noopener noreferrer">NeedProof</a> uses zero-knowledge proofs to verify that private disclosure was necessary. <a href="https://arxiv.org/abs/2612.36512v1" target="_blank" rel="noopener noreferrer">Entropy Signatures</a> adds a pre-action signal for optimized indirect-injection suffixes. These mechanisms are composable and auditable, but each covers only a slice of the attack surface. They should be combined with capability restrictions and post-action monitoring rather than treated as universal detectors.</li>
+</ol>
+<ol>
+<li><strong>Specialized actors with supervisory orchestration:</strong> Systems increasingly combine fast, narrow components with slower general reasoning. <a href="https://arxiv.org/abs/2612.39739v1" target="_blank" rel="noopener noreferrer">The Harness</a> uses a common platform to mediate pixel-based actors and foundation-model oversight, while <a href="https://arxiv.org/abs/2612.37607v1" target="_blank" rel="noopener noreferrer">AttuneKV</a> optimizes shared-model multi-agent inference by transferring only context appropriate for the receiver. This division can reduce latency and cost while reserving expensive reasoning for uncertain decisions. Its failure mode is bad delegation: a supervisor may intervene too late, or imported context may be irrelevant to the receiver. Routing therefore needs calibrated uncertainty, explicit action boundaries, and fallback behavior.</li>
+</ol>
+<h2><strong>Notable Papers to Read First</strong></h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2612.41450v1" target="_blank" rel="noopener noreferrer">RSIBench</a> is the clearest entry point for understanding harness-level self-improvement and why held-out evaluation matters. Read it first if you build agent scaffolds, but pay close attention to uneven cross-domain transfer rather than only headline gains.</li>
+<li><a href="https://arxiv.org/abs/2612.40629v1" target="_blank" rel="noopener noreferrer">Memory Not</a> isolates a foundational security distinction: stored information should not confer authority to act. It is especially useful for teams adding persistent memory to agents with email, payment, or administrative tools.</li>
+<li><a href="https://arxiv.org/abs/2612.40707v1" target="_blank" rel="noopener noreferrer">BenchSage</a> shows how executable benchmarks can be generated from a natural-language goal while retaining verification. It is a practical bridge between ad hoc demos and repeatable environment-based testing.</li>
+<li><a href="https://arxiv.org/abs/2612.40861v1" target="_blank" rel="noopener noreferrer">OphENV</a> demonstrates why a successful tool call is not equivalent to reliable evidence. Its clinical setting is specialized, but silent tool failure is broadly relevant to search, analytics, and enterprise APIs.</li>
+<li><a href="https://arxiv.org/abs/2612.37946v1" target="_blank" rel="noopener noreferrer">Beyond Single</a> reframes multi-agent prompt injection as contagious information flow. Read it before deploying agent teams that freely relay messages or tool observations.</li>
+<li><a href="https://arxiv.org/abs/2612.38027v1" target="_blank" rel="noopener noreferrer">RushHour</a> makes correctness after autonomous repair concrete: a workflow can run and still be scientifically or operationally wrong. It offers a strong template for designing action gates and human escalation in other high-stakes workflows.</li>
+</ul>
+<h2><strong>What Is New in This Window</strong></h2>
+<ul>
+<li><strong>Then, memory mostly advised; now, it increasingly executes and authorizes candidate actions.</strong> Procedural systems such as <a href="https://arxiv.org/abs/2612.38570v1" target="_blank" rel="noopener noreferrer">Memory as Program</a> and <a href="https://arxiv.org/abs/2612.40671v1" target="_blank" rel="noopener noreferrer">Lambda Meta Genesis</a> make experience directly reusable. That raises the stakes of stale or poisoned memory and explains the parallel emergence of permission and applicability gates.</li>
+<li><strong>Then, agent optimization primarily meant better models or prompts; now, whole harnesses enter recursive improvement loops.</strong> <a href="https://arxiv.org/abs/2612.41450v1" target="_blank" rel="noopener noreferrer">RSIBench</a> and <a href="https://arxiv.org/abs/2612.41368v1" target="_blank" rel="noopener noreferrer">RSI-Galaxy</a> treat context management, planning, tools, and memory as an evolving system. The novelty is less the existence of scaffolds than measuring whether self-authored scaffold changes generalize.</li>
+<li><strong>Then, benchmarks assumed stable tasks and honest observations; now, evaluation includes strategic behavior, silent failures, and variable execution budgets.</strong> <a href="https://arxiv.org/abs/2612.38990v1" target="_blank" rel="noopener noreferrer">HawthorneBench</a>, <a href="https://arxiv.org/abs/2612.40861v1" target="_blank" rel="noopener noreferrer">OphENV</a>, and <a href="https://arxiv.org/abs/2612.40453v1" target="_blank" rel="noopener noreferrer">Titrate</a> each challenge a different simplifying assumption. Together they point toward evaluations that model deployment conditions rather than laboratory cleanliness.</li>
+<li><strong>Then, multi-agent communication was treated as extra reasoning context; now, it is a systems and security boundary.</strong> Conflict localization, receiver-aware cache handoff, online monitoring, and prompt-infection controls show a shift from clever role prompts toward explicit protocols. This makes multi-agent engineering look increasingly like distributed-systems engineering.</li>
+</ul>
+<h2><strong>Challenges and Future Directions</strong></h2>
+<ol>
+<li><strong>Proving improvement beyond the optimization distribution:</strong> Harness evolution can exploit quirks in training trajectories. The uneven held-out results in <a href="https://arxiv.org/abs/2612.41450v1" target="_blank" rel="noopener noreferrer">RSIBench</a> show that acceptance on familiar tasks is insufficient. Near-term work should use frozen cross-domain suites, canary tasks, repeated runs, and automatic rollback when a revision causes capability or safety regressions.</li>
+<li><strong>Keeping persistent experience valid and bounded:</strong> Memories outlive the environments that produced them, so local schema or policy drift can silently invalidate only part of an otherwise useful procedure. <a href="https://arxiv.org/abs/2612.38409v1" target="_blank" rel="noopener noreferrer">Useful Experience</a> and <a href="https://arxiv.org/abs/2612.38062v1" target="_blank" rel="noopener noreferrer">SMASH</a> motivate fine-grained provenance and dependency tracking. Systems need expiry, applicability tests, scoped permissions, and human-readable audit trails before executable memory is safe by default.</li>
+<li><strong>Measuring true workflow correctness:</strong> A passing exit code or plausible final answer does not prove that an agent preserved intent. <a href="https://arxiv.org/abs/2612.38027v1" target="_blank" rel="noopener noreferrer">RushHour</a> makes this visible for scientific workflows, and <a href="https://arxiv.org/abs/2612.40379v1" target="_blank" rel="noopener noreferrer">Do What You Say</a> examines gaps between stated reasoning and realized edits. Future benchmarks should validate invariants and downstream effects, and should reward correct escalation when autonomous repair is inappropriate.</li>
+<li><strong>Containing attacks across agent and tool boundaries:</strong> Prompt injection can enter through tool output, memory, or a peer agent and then propagate under inherited trust. Information-flow controls and pre-action detectors cover complementary layers but remain vulnerable to adaptive attacks and false positives. Near-term deployment should combine taint tracking, least-privilege credentials, disclosure proofs, sandboxed execution, and independent monitors around high-impact actions.</li>
+<li><strong>Establishing when multiple agents are worth their cost:</strong> More roles can improve exploration or checking, but can also duplicate work, amplify errors, and add latency. <a href="https://arxiv.org/abs/2612.38051v1" target="_blank" rel="noopener noreferrer">Are Multiple</a> and <a href="https://arxiv.org/abs/2612.38889v1" target="_blank" rel="noopener noreferrer">Acting Less</a> make cost-quality tradeoffs explicit. The next step is adaptive orchestration that invokes extra agents only when uncertainty, disagreement, or expected value justifies them.</li>
+</ol>
+<h2><strong>Concluding Overview</strong></h2>
+<p>This window portrays agent research as systems engineering rather than prompt engineering. The model remains important, but harnesses, memories, tools, evaluators, and security boundaries increasingly determine real behavior. Recursive harness improvement is the most visible new capability direction, yet its central scientific question is generalization, not whether an agent can raise a training score. Memory is becoming procedural and persistent, which improves reuse while demanding provenance, revocation, applicability, and permission controls. Evaluation is growing more realistic through executable tasks, adaptive sampling, imperfect tools, and strategic environments. Multi-agent systems likewise are maturing from role-play patterns into architectures with explicit routing, monitoring, information flow, and inference costs. Across application domains, a completed task is no longer accepted as sufficient evidence of success. Scientific workflows must preserve experiment intent, robot actions must respect irreversible physical consequences, and clinical tools must be questioned even when their outputs look normal. Security research is responding by placing enforceable controls around models instead of expecting models to reason their way out of every attack. The strongest practical pattern is layered assurance: constrained capabilities, typed state, pre-action gates, trajectory logging, outcome verification, and human escalation. Learners should watch whether these mechanisms can remain effective under environment drift and adaptive adversaries without making agents too costly or hesitant to use. They should also track whether harness improvements transfer across models and tasks, because that determines whether self-improving scaffolds become a general engineering method or another source of benchmark overfitting. Start with RSIBench for the overall trajectory, then read Memory Is Not Permission to understand the new authority problem. Follow with BenchSage and RushHour for evaluation design, and finish with Beyond a Single Agent for the security implications of coordination.</p>
+<hr/>
+<h2><strong>Run Metadata</strong></h2>
+<ul>
+<li><strong>Topic</strong>: AI Agent</li>
+<li><strong>Generated On</strong>: 2026-12-27</li>
+<li><strong>Time Window</strong>: Last 7 days</li>
+<li><strong>Report Style</strong>: technical learning digest</li>
+<li><strong>Publication Range</strong>: 2026-12-22 to 2026-12-24</li>
+<li><strong>arXiv Query</strong>: <code>(cat:cs.CL OR cat:cs.AI OR cat:cs.LG) AND ((ti:&quot;llm&quot; OR abs:&quot;llm&quot; OR ti:&quot;large language model&quot; OR abs:&quot;large language model&quot; OR ti:&quot;large language models&quot; OR abs:&quot;large language models&quot; OR ti:&quot;language model&quot; OR abs:&quot;language model&quot;) AND (ti:&quot;agent&quot; OR abs:&quot;agent&quot; OR ti:&quot;agents&quot; OR abs:&quot;agents&quot; OR ti:&quot;agentic&quot; OR abs:&quot;agentic&quot; OR ti:&quot;tool use&quot; OR abs:&quot;tool use&quot; OR ti:&quot;tool-use&quot; OR abs:&quot;tool-use&quot; OR ti:&quot;function calling&quot; OR abs:&quot;function calling&quot; OR ti:&quot;planning&quot; OR abs:&quot;planning&quot; OR ti:&quot;multi-agent&quot; OR abs:&quot;multi-agent&quot; OR ti:&quot;multi agent&quot; OR abs:&quot;multi agent&quot; OR ti:&quot;memory&quot; OR abs:&quot;memory&quot; OR ti:&quot;long-horizon&quot; OR abs:&quot;long-horizon&quot; OR ti:&quot;web agent&quot; OR abs:&quot;web agent&quot; OR ti:&quot;software engineering agent&quot; OR abs:&quot;software engineering agent&quot; OR ti:&quot;coding agent&quot; OR abs:&quot;coding agent&quot; OR ti:&quot;workflow&quot; OR abs:&quot;workflow&quot;))</code></li>
+</ul>
+    </section>
+
+    <footer class="report-footer">
+      <p>Source metadata from arXiv. Follow paper links for primary details.</p>
+    </footer>
+  </article>
+</body>
+</html>
